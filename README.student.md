@@ -16,11 +16,14 @@ npm test
 - `src/prompts.mjs` — prompt with JSON schema
 - `src/validate.mjs` — input and structured-output validation
 - `src/data.mjs` — dataset access functions
-- `src/assistant.mjs` — pipeline: validate → LLM → validate → lookup → answer
+- `src/agent.mjs` — Week 13 agent loop: LLM picks tools → validate args → execute → result back to LLM → grounded answer (bounded by `maxSteps`)
+- `src/tools.mjs` — tool schemas (`get_course_info`, `get_course_deadlines`, `days_until`), strict argument validation, safe dispatch
+- `src/assistant.mjs` — Week 12 intent pipeline (kept for reference and its tests)
 - `data/courses.json` — sample course data
 - `tests/` — automated tests (mocked LLM)
 
 ## Status
 - Week 11: LLM client, first request.
 - Week 12: dataset, prompts, structured output, validation, core pipeline.
-- Week 13 (planned): LLM-selected tool calls, argument validation, tool logs.
+- Week 13: three tools registered with the LLM, LLM-selected tool calls, argument validation, tool error handling, tool execution log in `logs/run.jsonl`, 51 tests (mocked LLM).
+- Week 14 (planned): complete tool-calling workflow and tool error handling polish.

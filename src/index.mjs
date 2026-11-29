@@ -1,12 +1,12 @@
 import readline from "node:readline/promises";
 import { pathToFileURL } from "node:url";
-import { handle } from "./assistant.mjs";
+import { runAgent } from "./agent.mjs";
 import { appendLog } from "./logger.mjs";
 
 try { process.loadEnvFile(); } catch { /* .env optional if variables are exported */ }
 
 export async function ask(question) {
-  const r = await handle(question, { logger: appendLog });
+  const r = await runAgent(question, { logger: appendLog });
   return r.answer;
 }
 
