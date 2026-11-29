@@ -14,9 +14,9 @@ The core pipeline of the course assistant was built early (end of week 11) and e
 - Description: Add logging and guard tests
 - Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/11ca424
 
-- Commit hash: ВАШ_ХЕШ
+- Commit hash: 7947341
 - Description: Reject general intent for course-code questions
-- Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/ВАШ_ХЕШ
+- Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/7947341
 
 ## Current Functionality
 
@@ -37,3 +37,4 @@ Model output must be validated in code, not trusted, and facts should come from 
 ## Next Week
 
 Register the lookup functions as tools, let the LLM choose which tool to call, validate tool arguments, execute real tool calls, and log tool execution.
+
