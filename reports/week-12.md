@@ -1,4 +1,4 @@
-## Week 12 Progress Report
+﻿## Week 12 Progress Report
 
 ## Completed Work
 
@@ -14,9 +14,9 @@ The core pipeline of the course assistant was built early (end of week 11) and e
 - Description: Add logging and guard tests
 - Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/11ca424
 
-- Commit hash: HASH4
+- Commit hash: ВАШ_ХЕШ
 - Description: Reject general intent for course-code questions
-- Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/HASH4
+- Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/ВАШ_ХЕШ
 
 ## Current Functionality
 
