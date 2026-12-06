@@ -1,29 +1,31 @@
-# Semester Week 15 Progress Report
+## Week 15 Progress Report
 
 ## Completed Work
 
-TODO
+Focused on reliability and guardrails of the tool-calling agent. Added `tests/week15-reliability.test.mjs` with 11 tests covering: prompt injection inside tool results (the text stays data, never reaches the system prompt or the tool list), a model that obeys an injection and asks for a dangerous tool (the tool is not executed), path-like arguments, repeated invalid tool arguments, repeated lookups of an unknown course, endless tool loops, more than four tool calls in one reply, LLM rate limit, LLM failure in the middle of a run, an empty final answer, and log consistency. Fixed the execution log so that tool arguments are always recorded as objects.
 
 ## Important Commits
 
-TODO
+- Commit hash: HASH_C
+- Description: Add reliability and guardrail tests, make log arguments consistent
+- Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/HASH_C
 
 ## Current Functionality
 
-TODO
+The agent selects tools, validates their arguments in code, executes only registered read-only tools, and stops safely on step limits, repeated tool failures, LLM errors, and empty answers. Unknown or dangerous tool names and malformed arguments are rejected before execution. Course questions that the model tries to answer without tools are refused after one reminder. Every run is logged with the tools called, their arguments, outcomes, and the final status.
 
 ## Problems Encountered
 
-TODO
+In the real runs of week 14 the log showed tool arguments as a JSON string for a failed lookup (CS999) but as an object for successful calls, which makes the log inconsistent and harder to read.
 
 ## Solutions
 
-TODO
+Added a small `parseArgs` helper in `src/agent.mjs`: valid JSON arguments are logged as objects, invalid ones as a shortened raw string. Added a test that checks the logged arguments of a failed lookup.
 
 ## What I Learned
 
-TODO
+Guardrails have to be enforced by code that does not depend on the model: argument validation, a fixed list of tools, step limits, and keeping untrusted text in tool messages only. Testing failure paths with a scripted mock model makes these guarantees repeatable.
 
 ## Next Week
 
-TODO
+Run the whole test suite, record the results in the evaluation report, analyze any failures, and update the documentation.

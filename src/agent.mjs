@@ -6,6 +6,7 @@ import { toolSchemas, runTool } from "./tools.mjs";
 
 const COURSE_CODE = /\b[A-Za-z]{2,4}\d{3}\b/;
 const MAX_CALLS_PER_STEP = 4;
+function parseArgs(raw) { if (typeof raw !== "string") return raw; try { return JSON.parse(raw); } catch { return raw.slice(0, 200); } }
 
 /**
  * Week 13 agent loop:
@@ -66,7 +67,7 @@ async function run(question, { chatFn = chat, courses, today = new Date(), maxSt
       } else {
         outcome = runTool(name, call.function?.arguments, ctx);
       }
-      const record = { tool: name, args: outcome.args ?? call.function?.arguments, ok: outcome.ok,
+      const record = { tool: name, args: outcome.args ?? parseArgs(call.function?.arguments), ok: outcome.ok,
         ...(outcome.ok ? { result: outcome.result } : { kind: outcome.kind, error: outcome.error }) };
       toolCalls.push(record);
       trace.push({ step: "tool_call", ...record });
