@@ -6,9 +6,9 @@ Ran complete agent workflows with the real model and checked them against the lo
 
 ## Important Commits
 
-- Commit hash: HASH_B
+- Commit hash: cd47b03
 - Description: Document agent workflow and finish error handling review
-- Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/HASH_B
+- Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/cd47b03
 
 ## Current Functionality
 
