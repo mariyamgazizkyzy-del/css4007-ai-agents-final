@@ -2,13 +2,17 @@
 
 ## Completed Work
 
-Focused on reliability and guardrails of the tool-calling agent. Added `tests/week15-reliability.test.mjs` with 11 tests covering: prompt injection inside tool results (the text stays data, never reaches the system prompt or the tool list), a model that obeys an injection and asks for a dangerous tool (the tool is not executed), path-like arguments, repeated invalid tool arguments, repeated lookups of an unknown course, endless tool loops, more than four tool calls in one reply, LLM rate limit, LLM failure in the middle of a run, an empty final answer, and log consistency. Fixed the execution log so that tool arguments are always recorded as objects.
+Focused on reliability and guardrails of the tool-calling agent. Added `tests/week15-reliability.test.mjs` with 11 tests covering: prompt injection inside tool results (the text stays data, never reaches the system prompt or the tool list), a model that obeys an injection and asks for a dangerous tool (the tool is not executed), path-like arguments, repeated invalid tool arguments, repeated lookups of an unknown course, endless tool loops, more than four tool calls in one reply, LLM rate limit, LLM failure in the middle of a run, an empty final answer, and log consistency. Fixed the execution log so that tool arguments are always recorded as objects. The guardrail tests and the log fix were written and committed on 6 December (f84a92a); on 13 December I documented the guardrails in the README.
 
 ## Important Commits
 
-- Commit hash: HASH_C
+- Commit hash: f84a92a
 - Description: Add reliability and guardrail tests, make log arguments consistent
-- Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/HASH_C
+- Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/f84a92a
+
+- Commit hash: b841561
+- Description: Document guardrails in README
+- Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/b841561
 
 ## Current Functionality
 
