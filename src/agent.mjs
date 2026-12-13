@@ -6,6 +6,18 @@ import { toolSchemas, runTool } from "./tools.mjs";
 
 const COURSE_CODE = /\b[A-Za-z]{2,4}\d{3}\b/;
 const MAX_CALLS_PER_STEP = 4;
+
+/** Values in the final answer (dates, credits, day counts) must come from tool results, the question, or today's date. */
+function ungroundedValues(answer, toolCalls, question, today) {
+  const ok = toolCalls.filter((t) => t.ok);
+  if (ok.length === 0) return [];
+  const facts = JSON.stringify(ok.map((t) => t.result)) + " " + question + " " + today.toISOString().slice(0, 10);
+  const bad = [];
+  for (const d of answer.match(/\b\d{4}-\d{2}-\d{2}\b/g) ?? []) if (!facts.includes(d)) bad.push(d);
+  for (const m of answer.matchAll(/(\d+)\s*credits?\b/gi)) if (!facts.includes(`"credits":${m[1]}`)) bad.push(`${m[1]} credits`);
+  for (const m of answer.matchAll(/(\d+)\s*days?\b/gi)) if (!facts.includes(`"days":${m[1]}`) && !facts.includes(`"days":-${m[1]}`)) bad.push(`${m[1]} days`);
+  return bad;
+}
 function parseArgs(raw) { if (typeof raw !== "string") return raw; try { return JSON.parse(raw); } catch { return raw.slice(0, 200); } }
 
 /**
@@ -25,6 +37,7 @@ async function run(question, { chatFn = chat, courses, today = new Date(), maxSt
   const toolCalls = [];
   const needsData = COURSE_CODE.test(inp.value);
   let nudged = false;
+  let regrounded = false;
 
   for (let step = 1; step <= maxSteps; step++) {
     let reply;
@@ -53,6 +66,17 @@ async function run(question, { chatFn = chat, courses, today = new Date(), maxSt
         return { status: "ungrounded", answer: "I could not verify this with the course data, so I will not answer it.", trace, toolCalls };
       }
       if (!text) return { status: "invalid_output", answer: "The model returned an empty answer. Please try again.", trace, toolCalls };
+      const bad = ungroundedValues(text, toolCalls, inp.value, today);
+      if (toolCalls.some((t) => t.ok)) trace.push({ step: "grounding", ok: bad.length === 0, bad });
+      if (bad.length) {
+        if (!regrounded) {
+          regrounded = true;
+          messages.push({ role: "assistant", content: text },
+            { role: "user", content: `Your answer contains values that are not in the tool results: ${bad.join(", ")}. Rewrite it using only the tool results.` });
+          continue;
+        }
+        return { status: "ungrounded", answer: "I could not produce an answer that matches the course data.", trace, toolCalls };
+      }
       return { status: "ok", answer: text, trace, toolCalls };
     }
 
