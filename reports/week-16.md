@@ -2,13 +2,13 @@
 
 ## Completed Work
 
-Evaluated the project. Ran the full test suite and recorded the results and five manual runs with the real model in `reports/evaluation-report.md`. Analyzed the failures that occurred during development and found one remaining weakness: the agent required tool use but did not check that the dates, credits, and day counts in the final answer match the tool results. Improved the implementation with a grounding check in `src/agent.mjs` (one rewrite request, then the status `ungrounded`) and added 6 tests in `tests/week16-grounding.test.mjs`. Updated the documentation.
+Evaluated the project. Ran the full test suite and recorded the results and five manual runs with the real model in `reports/evaluation-report.md`. Analyzed the failures that occurred during development and found one remaining weakness: the agent required tool use but did not check that the dates, credits, and day counts in the final answer match the tool results. Improved the implementation with a grounding check in `src/agent.mjs`, written and committed on 13 December (7106860) and verified with the real model on 16 December (one rewrite request, then the status `ungrounded`) and added 6 tests in `tests/week16-grounding.test.mjs`. Updated the documentation.
 
 ## Important Commits
 
-- Commit hash: HASH_D
-- Description: Add grounding check for final answers, grounding tests and evaluation report
-- Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/HASH_D
+- Commit hash: fca7397
+- Description: Record real-model verification runs after the grounding check (the grounding check itself is commit 7106860)
+- Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/fca7397
 
 ## Current Functionality
 
