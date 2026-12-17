@@ -16,7 +16,6 @@ Level C: a tool-using agent. UniPlan Agent answers student questions about cours
 3. Run: `node src/index.mjs "When is the AI101 exam?"`
 4. Other examples: `"What is due in ML201?"`, `"How many days until the DB210 exam?"`, `"Exam for CS999?"`
 5. Tests: `npm test`. Weekly report check: `npm run report -- <week>`.
-6. `LLM_TOOLS=off` switches to the structured-output pipeline from week 12 (fallback for models without tool calling).
 
 ## Architecture and Decisions
 
