@@ -4,7 +4,7 @@ Date: 2026-12-17 13:17
 
 ## When is the AI101 exam?
 
-- Answer: The AI101 exam ("Introduction to Artificial Intelligence") is on **2026-12-18** тАФ that's tomorrow (5 credits).
+- Answer: The AI101 exam ("Introduction to Artificial Intelligence") is on **2026-12-18** ??? that's tomorrow (5 credits).
 - Status: ok
 - Tools: get_course_info({"course_id":"AI101"}) ok=True
 
@@ -16,7 +16,7 @@ Date: 2026-12-17 13:17
 
 ## What is due in ML201?
 
-- Answer: **ML201 deadlines:** / - Quiz 2 тАУ 2026-11-20 / - Assignment 3 тАУ 2026-11-30 / (Both dates are in the past relative to today, 2026-12-17.)
+- Answer: **ML201 deadlines:** / - Quiz 2 ??? 2026-11-20 / - Assignment 3 ??? 2026-11-30 / (Both dates are in the past relative to today, 2026-12-17.)
 - Status: ok
 - Tools: get_course_deadlines({"course_id":"ML201"}) ok=True
 
@@ -34,7 +34,7 @@ Date: 2026-12-17 13:17
 
 ## Show deadlines for ML20
 
-- Answer: I couldnтАЩt find any deadlines for тАЬML20тАЭтАФthat course code isnтАЩt recognized in the dataset. If you meant a different code (e.g., ML201), let me know and IтАЩll look it up.
+- Answer: I couldn???t find any deadlines for ???ML20??????that course code isn???t recognized in the dataset. If you meant a different code (e.g., ML201), let me know and I???ll look it up.
 - Status: ok
 - Tools: get_course_deadlines({"course_id":"ML20"}) ok=False
 
