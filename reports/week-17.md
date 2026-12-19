@@ -1,29 +1,35 @@
-# Semester Week 17 Progress Report
+## Semester Week 17 Progress Report
 
 ## Completed Work
 
-TODO
+Prepared the final submission. The agent now runs as a Python application (`main.py` and the `uniplan` package); the earlier Node.js version was ported to Python with the same design: an LLM that selects tools, argument validation in code, real tool execution, tool results returned to the model, a grounding check on the final answer, and an execution log. I updated `reports/final-report.md` and `reports/evaluation-report.md` so that the setup commands, file names, and test commands describe the Python version. I ran the full Python test suite (59 tests, all passed on 19 December) and corrected the test count in the reports. I also prepared the presentation for the defense, including the code of the tool registry, the safe tool dispatcher, and the agent loop, with a step-by-step demonstration of a multi-step request and of failure cases.
 
 ## Important Commits
 
-TODO
+- Commit hash: 283f104
+- Description: Update test count for the Python version (59 tests) in the final and evaluation reports
+- Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/283f104
+
+- Commit hash: 04c722b
+- Description: Update reports for the Python version (setup, architecture, file names, test commands)
+- Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/04c722b
 
 ## Current Functionality
 
-TODO
+UniPlan Agent answers questions about courses (credits, exam dates, deadlines, days until an exam). The LLM chooses one of three read-only tools (`get_course_info`, `get_course_deadlines`, `days_until`); the code validates the arguments, executes the tool on the course dataset, and returns the result to the model. Requests that need no data are answered directly. Unknown courses, invalid arguments, and failed tools are reported instead of invented, the number of steps is bounded (5 steps, 4 tool calls per step), and every run is logged to `logs/run.jsonl` with secrets redacted. The suite has 59 tests and all of them pass.
 
 ## Problems Encountered
 
-TODO
+After the port to Python, the reports still described the Node.js version (commands, file names such as `src/agent.mjs`, and `npm test`). The test count in the reports (68) also did not match the Python suite, which runs 59 tests.
 
 ## Solutions
 
-TODO
+I replaced the commands and file names with their Python equivalents and ran the Python suite to get the real number of tests. The evaluation report now says that the manual runs of 6 and 17 December were made with the Node.js version and that the suite was re-run in Python on 19 December.
 
 ## What I Learned
 
-TODO
+Documentation has to be checked against the code after every large change such as a port to another language; the numbers in a report should come from a fresh run, not from an earlier one. I also learned to explain the agent as a sequence: the code, not the model, validates arguments, runs tools, and checks that the final answer matches the tool results.
 
 ## Next Week
 
-TODO
+Final submission and defense on 22 December: record the final commit hash in `reports/final-report.md`, run the Python agent once more with the real model before the demonstration, and demonstrate the application, including a multi-step request, an unknown course, invalid arguments, and a request that needs no tool.
