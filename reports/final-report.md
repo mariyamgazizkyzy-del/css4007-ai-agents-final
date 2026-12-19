@@ -11,11 +11,11 @@ Level C: a tool-using agent. UniPlan Agent answers student questions about cours
 
 ## Setup and Execution
 
-1. Node.js 22 or later; no npm packages to install.
+1. Python 3.10 or later; standard library only, no pip install.
 2. Copy `.env.example` to `.env` and set `LLM_API_KEY`, `LLM_MODEL`, and `LLM_BASE_URL` (OpenRouter: `https://openrouter.ai/api/v1`). Use a model that supports tool calling. `.env` is in `.gitignore`.
-3. Run: `node src/index.mjs "When is the AI101 exam?"`
+3. Run: `python main.py "When is the AI101 exam?"`
 4. Other examples: `"What is due in ML201?"`, `"How many days until the DB210 exam?"`, `"Exam for CS999?"`
-5. Tests: `npm test`. Weekly report check: `npm run report -- <week>`.
+5. Tests: `python -m unittest discover -s tests -v`.
 
 ## Architecture and Decisions
 
