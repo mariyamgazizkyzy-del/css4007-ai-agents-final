@@ -3,7 +3,7 @@
 ## Environment and Model
 
 - Application: UniPlan Agent, a course assistant (level C) with three read-only tools: `get_course_info`, `get_course_deadlines`, `days_until`.
-- Runtime: Node.js v26 on Windows, no external npm dependencies. Test runner: `node --test` (`npm test`).
+- Runtime: Python 3.10+ with the standard library only. Test runner: `python -m unittest discover -s tests -v`. The manual runs of 6 and 17 December were made with the earlier Node.js version, which was later ported to Python with the same design.
 - LLM access: OpenRouter, OpenAI-compatible chat completions with tool calling. The model is set in `.env` (`LLM_MODEL`); free OpenRouter models were used, including the router `openrouter/free`, so the model can differ between runs.
 - Data: sample course dataset `data/courses.json` (AI101, ML201, DB210). It is example data, not the real university timetable.
 - Two kinds of evidence: (1) automated tests with a scripted mock LLM, which make every case repeatable; (2) manual runs against the real model, recorded in `logs/run.jsonl` and `logs/verification.md` on 6 and 17 December 2026.
@@ -29,7 +29,7 @@ Manual runs with the real model (R1-R5 on 6 December 2026, R6-R13 on 17 December
 | R12 | Information the tools do not have | Who teaches AI101? | The answer says the instructor is not available; no invented name | `get_course_info` was called; the answer said the course information does not include the instructor | Pass | `logs/verification.md` |
 | R13 | A different tool | How many days until 2026-12-31? | `days_until` with `2026-12-31`; 14 days (run on 17 December) | Called `days_until`; answered 14 days | Pass | `logs/verification.md` |
 
-Automated tests (mock LLM, `npm test`):
+Automated tests (mock LLM, `python -m unittest discover -s tests -v`):
 
 | ID | Requirement | Input | Expected | Actual | Pass/Fail | Evidence |
 |---|---|---|---|---|---|---|
@@ -45,21 +45,21 @@ Automated tests (mock LLM, `npm test`):
 | T10 | Invalid user input | empty or too long text | Rejected before any LLM call | As expected | Pass | `invalid user input never reaches the LLM` |
 | T11 | Tool execution log | any run | Every tool call logged with arguments and outcome; logging failure does not break the agent | As expected | Pass | `execution log records every tool call...` |
 | T12 | Answer must be tool-grounded | course question answered without a tool | One reminder, then refusal | As expected | Pass | `course question answered without tools is rejected...` |
-| T13 | Answer values match tool results | model states a wrong date or credits | Caught; one rewrite; refusal if still wrong | As expected | Pass | `tests/week16-grounding.test.mjs` (6 tests) |
-| T14 | Structured output validation (D level) | malformed or disallowed model JSON | Repaired once, then rejected | As expected | Pass | `tests/week12.test.mjs` |
+| T13 | Answer values match tool results | model states a wrong date or credits | Caught; one rewrite; refusal if still wrong | As expected | Pass | `tests/test_week16_grounding.py` (6 tests) |
+| T14 | Structured output validation (D level) | malformed or disallowed model JSON | Repaired once, then rejected | As expected | Pass | `tests/test_week12.py` |
 
 ## Failure Analysis
 
 1. **Model bypassed the dataset (19 November).** In the structured-output pipeline the model classified `Exam for CS999?` as a `general` question and answered from its own knowledge; the log showed `intent: general` and no lookup. Fix: a validation rule that rejects `general` when the question contains a course code, then the move to real tool calling in week 13 with a reminder-and-refuse guard. The first commit with the new test had a failing test because the code change was missing; it was corrected in the next commit.
 2. **Wrong model name (19 November).** `LLM_MODEL=openrouter` returned HTTP 400 `not a valid model ID`. The client reported `bad_response`. Fix: a valid model id in `.env`; a direct request showed the provider's message.
-3. **Inconsistent log arguments (6 December).** A failed lookup logged the arguments as a string, a successful one as an object. Fix: `parseArgs` in `src/agent.mjs` and a test.
-4. **Unchecked final answer (found during evaluation, week 16).** The agent forced tool use but did not check that the dates, credits, and day counts in the final text matched the tool results. Fix: `ungroundedValues` in `src/agent.mjs`: one rewrite request, then the status `ungrounded`; today's date and values from the question are allowed. Six tests were added.
+3. **Inconsistent log arguments (6 December).** A failed lookup logged the arguments as a string, a successful one as an object. Fix: `_parse_args` in `uniplan/agent.py` and a test.
+4. **Unchecked final answer (found during evaluation, week 16).** The agent forced tool use but did not check that the dates, credits, and day counts in the final text matched the tool results. Fix: `ungrounded_values` in `uniplan/agent.py`: one rewrite request, then the status `ungrounded`; today's date and values from the question are allowed. Six tests were added.
 5. **Model variability.** Free models differ between runs and not all support tool calling; a wrong choice shows up as `llm_error` or `ungrounded`, not as a wrong answer.
 6. **Console encoding (17 December).** The first verification file contained garbled dashes and quotes, because the Windows console decoded the UTF-8 output of Node.js with a Russian code page. Fix: the file was repaired by reversing the double decoding, and the console is set to UTF-8 before runs.
 
 ## Guardrail Tests (A level)
 
-Not required at level C; the project includes them anyway as reliability tests (`tests/week15-reliability.test.mjs`):
+Not required at level C; the project includes them anyway as reliability tests (`tests/test_week15_reliability.py`):
 
 | Scenario | Test | Result |
 |---|---|---|
