@@ -1,10 +1,11 @@
-{"courses": [
-  {"code": "AI101", "name": "Introduction to AI", "instructor": "Dr. Aidos", "credits": 5,
-   "exam_date": "2026-12-25",
-   "deadlines": [{"title": "Lab 3 report", "due": "2026-12-12"}, {"title": "Final project", "due": "2026-12-22"}]},
-  {"code": "ML201", "name": "Machine Learning", "instructor": "Dr. Aruzhan", "credits": 6,
-   "exam_date": "2026-12-28",
-   "deadlines": [{"title": "Homework 5", "due": "2026-12-15"}, {"title": "Kaggle assignment", "due": "2026-12-20"}]},
-  {"code": "DB150", "name": "Databases", "instructor": "Dr. Nurlan", "credits": 4,
-   "exam_date": "2026-12-30", "deadlines": []}
-]}
+{
+  "_note": "Sample data for the project. Replace with real course data if needed.",
+  "courses": {
+    "AI101": { "title": "Introduction to Artificial Intelligence", "credits": 5, "exam_date": "2026-12-18",
+      "deadlines": [ { "name": "Lab 2", "date": "2026-11-27" }, { "name": "Project draft", "date": "2026-12-04" }, { "name": "Lab 1", "date": "2026-11-13" } ] },
+    "ML201": { "title": "Machine Learning", "credits": 6, "exam_date": "2026-12-21",
+      "deadlines": [ { "name": "Assignment 3", "date": "2026-11-30" }, { "name": "Quiz 2", "date": "2026-11-20" } ] },
+    "DB210": { "title": "Database Systems", "credits": 4, "exam_date": "2026-12-15",
+      "deadlines": [ { "name": "SQL homework", "date": "2026-11-25" } ] }
+  }
+}
