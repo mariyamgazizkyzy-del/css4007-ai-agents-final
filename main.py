@@ -1,21 +1,16 @@
+"""CLI: python main.py "When is the AI101 exam?"  (or run without arguments for a prompt)."""
 import sys
 
 from uniplan.agent import run_agent
-from uniplan.llm import LLMClient, LLMError
+from uniplan.llm import load_env_file
+from uniplan.logger import append_log
 
 
-def main():
-    goal = " ".join(sys.argv[1:])
-    try:
-        llm = LLMClient()
-    except LLMError as e:
-        print(f"Config error: {e}")
-        return 1
-    result = run_agent(goal, llm)
-    print(result["answer"])
-    print(f"[status: {result['status']}, tool calls: {len(result['tool_calls'])}]")
-    return 0 if result["status"] == "ok" else 2
+def ask(question):
+    return run_agent(question, logger=append_log)["answer"]
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    load_env_file()
+    arg = " ".join(sys.argv[1:])
+    print(ask(arg if arg else input("Question: ")))

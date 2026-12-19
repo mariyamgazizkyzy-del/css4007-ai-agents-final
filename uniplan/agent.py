@@ -1,101 +1,156 @@
-"""Agent loop: LLM picks tools -> validate -> execute -> result to LLM -> grounded answer."""
+"""Agent loop: user request -> LLM (tools registered) -> tool call? -> validate args -> execute -> log
+-> tool result back to the LLM -> ... -> final answer grounded in tool results. Bounded by max_steps."""
 import json
-import os
 import re
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 
+from . import llm
 from .data import load_courses
 from .llm import LLMError
-from .prompts import REMINDER, SYSTEM_PROMPT
-from .tools import TOOL_SCHEMAS, ToolError, execute_tool
-from .validate import validate_goal
+from .prompts import TOOL_REMINDER, build_agent_messages
+from .tools import run_tool, tool_schemas
+from .validate import validate_user_input
 
-MAX_STEPS = 5
-MAX_TOOLS_PER_STEP = 4
-COURSE_MENTION = re.compile(r"\b[A-Za-z]{2,4}\s?\d{3}\b")
-_SECRET = re.compile(r"(sk-[A-Za-z0-9_\-]{8,}|Bearer\s+\S+)")
+COURSE_CODE = re.compile(r"\b[A-Za-z]{2,4}[0-9]{3}\b")
+MAX_CALLS_PER_STEP = 4
 
 
-def redact(text):
-    key = os.environ.get("LLM_API_KEY")
-    if key:
-        text = text.replace(key, "[REDACTED]")
-    return _SECRET.sub("[REDACTED]", text)
+def _compact(obj):
+    return json.dumps(obj, separators=(",", ":"), ensure_ascii=False)
 
 
-def _log(record, path):
-    if not path:
-        return
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    line = redact(json.dumps(record, ensure_ascii=False))
-    with open(path, "a", encoding="utf-8") as f:
-        f.write(line + "\n")
+def ungrounded_values(answer, tool_calls, question, today):
+    """Dates, credits and day counts in the answer must come from tool results, the question or today."""
+    ok = [t for t in tool_calls if t["ok"]]
+    if not ok:
+        return []
+    facts = _compact([t["result"] for t in ok]) + " " + question + " " + today.isoformat()
+    bad = []
+    for d in re.findall(r"\b[0-9]{4}-[0-9]{2}-[0-9]{2}\b", answer):
+        if d not in facts:
+            bad.append(d)
+    for m in re.finditer(r"([0-9]+)\s*credits?\b", answer, re.I):
+        if f'"credits":{m.group(1)}' not in facts:
+            bad.append(f"{m.group(1)} credits")
+    for m in re.finditer(r"([0-9]+)\s*days?\b", answer, re.I):
+        n = m.group(1)
+        if f'"days":{n}' not in facts and f'"days":-{n}' not in facts:
+            bad.append(f"{n} days")
+    return bad
 
 
-def run_agent(goal, llm, *, today=None, courses=None, max_steps=MAX_STEPS,
-              max_tools_per_step=MAX_TOOLS_PER_STEP, log_path="logs/run.jsonl"):
-    record = {"time": datetime.now(timezone.utc).isoformat(), "goal": goal,
-              "tool_calls": [], "steps": 0, "status": None}
-
-    def finish(status, answer):
-        record["status"] = status
-        record["answer"] = answer
-        _log(record, log_path)
-        return {"status": status, "answer": answer, "tool_calls": record["tool_calls"]}
-
+def _parse_args(raw):
+    if not isinstance(raw, str):
+        return raw
     try:
-        goal = validate_goal(goal)
-    except ValueError as e:
-        return finish("invalid_input", str(e))
+        return json.loads(raw)
+    except ValueError:
+        return raw[:200]
 
-    ctx = {"courses": courses or load_courses(), "today": today or date.today()}
-    messages = [{"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": goal}]
-    needs_tool = bool(COURSE_MENTION.search(goal))
-    reminded = False
+
+def _run(question, chat_fn, courses, today, max_steps):
+    trace = []
+    inp = validate_user_input(question)
+    if not inp["ok"]:
+        return {"status": "invalid_input", "answer": inp["reason"], "trace": trace, "tool_calls": []}
+    courses = courses if courses is not None else load_courses()
+    ctx = {"courses": courses, "today": today}
+    tools = tool_schemas()
+    messages = build_agent_messages(inp["value"], today)
+    tool_calls = []
+    needs_data = bool(COURSE_CODE.search(inp["value"]))
+    nudged = False
+    regrounded = False
 
     for step in range(1, max_steps + 1):
-        record["steps"] = step
         try:
-            msg = llm.chat(messages, TOOL_SCHEMAS)
+            reply = chat_fn(messages, tools=tools)
         except LLMError as e:
-            return finish(f"llm_error:{e.kind}", f"The language model is unavailable ({e.kind}).")
+            trace.append({"step": "llm", "n": step, "error": e.kind})
+            return {"status": "llm_error",
+                    "answer": f"The language model is unavailable ({e.kind}). Try again later.",
+                    "trace": trace, "tool_calls": tool_calls}
 
-        calls = msg.get("tool_calls") or []
-        if calls:
-            messages.append({"role": "assistant", "content": msg.get("content"),
-                             "tool_calls": calls})
-            for i, call in enumerate(calls):
-                if i >= max_tools_per_step:
-                    result = {"error": "too many tool calls in one step"}
-                    outcome = "skipped_limit"
-                    name, args = call["function"]["name"], None
-                else:
-                    name = call["function"]["name"]
-                    try:
-                        args = json.loads(call["function"].get("arguments") or "{}")
-                        result = {"ok": True, "data": execute_tool(name, args, ctx)}
-                        outcome = "ok"
-                    except json.JSONDecodeError:
-                        args, result, outcome = None, {"error": "arguments are not valid JSON"}, "invalid_json"
-                    except ToolError as e:
-                        result, outcome = {"error": str(e)}, "error"
-                record["tool_calls"].append({"name": name, "args": args, "outcome": outcome,
-                                             "result": result})
-                messages.append({"role": "tool", "tool_call_id": call.get("id", f"call_{i}"),
-                                 "content": json.dumps(result, ensure_ascii=False)})
-            continue
+        calls = reply.get("tool_calls") or []
+        if not calls:
+            content = reply.get("content")
+            text = content.strip() if isinstance(content, str) else ""
+            trace.append({"step": "llm", "n": step, "tool_calls": 0})
+            # Guard: a question about a course must be answered from tool results, not model memory.
+            if needs_data and not tool_calls:
+                if not nudged:
+                    nudged = True
+                    messages.append({"role": "assistant", "content": text})
+                    messages.append({"role": "user", "content": TOOL_REMINDER})
+                    trace.append({"step": "guard", "reason": "course question answered without tools"})
+                    continue
+                return {"status": "ungrounded",
+                        "answer": "I could not verify this with the course data, so I will not answer it.",
+                        "trace": trace, "tool_calls": tool_calls}
+            if not text:
+                return {"status": "invalid_output",
+                        "answer": "The model returned an empty answer. Please try again.",
+                        "trace": trace, "tool_calls": tool_calls}
+            bad = ungrounded_values(text, tool_calls, inp["value"], today)
+            if any(t["ok"] for t in tool_calls):
+                trace.append({"step": "grounding", "ok": len(bad) == 0, "bad": bad})
+            if bad:
+                if not regrounded:
+                    regrounded = True
+                    messages.append({"role": "assistant", "content": text})
+                    messages.append({"role": "user", "content":
+                                     f"Your answer contains values that are not in the tool results: "
+                                     f"{', '.join(bad)}. Rewrite it using only the tool results."})
+                    continue
+                return {"status": "ungrounded",
+                        "answer": "I could not produce an answer that matches the course data.",
+                        "trace": trace, "tool_calls": tool_calls}
+            return {"status": "ok", "answer": text, "trace": trace, "tool_calls": tool_calls}
 
-        text = (msg.get("content") or "").strip()
-        if not text:
-            return finish("invalid_output", "The model returned an empty answer.")
-        if needs_tool and not record["tool_calls"]:
-            if reminded:
-                return finish("ungrounded", "I cannot answer this without checking the course data.")
-            reminded = True
-            messages.append({"role": "assistant", "content": text})
-            messages.append({"role": "system", "content": REMINDER})
-            continue
-        return finish("ok", text)
+        trace.append({"step": "llm", "n": step, "tool_calls": len(calls)})
+        messages.append(reply.get("message") or {"role": "assistant",
+                                                 "content": reply.get("content") or "",
+                                                 "tool_calls": calls})
+        for i, call in enumerate(calls):
+            cid = call.get("id") or f"call_{step}_{i}"
+            fn = call.get("function") or {}
+            name = fn.get("name")
+            if i >= MAX_CALLS_PER_STEP:
+                outcome = {"ok": False, "kind": "too_many_calls",
+                           "error": f"At most {MAX_CALLS_PER_STEP} tool calls per step"}
+            else:
+                outcome = run_tool(name, fn.get("arguments"), ctx)
+            args = outcome.get("args")
+            record = {"tool": name, "args": args if args is not None else _parse_args(fn.get("arguments")),
+                      "ok": outcome["ok"]}
+            if outcome["ok"]:
+                record["result"] = outcome["result"]
+            else:
+                record["kind"] = outcome["kind"]
+                record["error"] = outcome["error"]
+            tool_calls.append(record)
+            trace.append({"step": "tool_call", **record})
+            messages.append({"role": "tool", "tool_call_id": cid,
+                             "content": json.dumps(outcome["result"] if outcome["ok"]
+                                                   else {"error": outcome["error"]}, ensure_ascii=False)})
 
-    return finish("step_limit", "Stopped: step limit reached before a final answer.")
+    trace.append({"step": "stop", "reason": "step_limit"})
+    return {"status": "step_limit",
+            "answer": "I could not finish within the step limit. Please simplify the question.",
+            "trace": trace, "tool_calls": tool_calls}
+
+
+def run_agent(question, chat_fn=None, courses=None, today=None, max_steps=5, logger=None):
+    """Public entry point. Pass `logger` (e.g. append_log) to record the tool execution log."""
+    chat_fn = chat_fn or llm.chat
+    today = today or datetime.now(timezone.utc).date()
+    result = _run(question, chat_fn, courses, today, max_steps)
+    if logger:
+        try:
+            logger({"ts": datetime.now(timezone.utc).isoformat(),
+                    "goal": question if isinstance(question, str) else str(question),
+                    "status": result["status"], "tool_calls": result["tool_calls"],
+                    "trace": result["trace"]})
+        except Exception:
+            pass  # logging must never break the agent
+    return result

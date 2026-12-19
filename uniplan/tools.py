@@ -1,83 +1,97 @@
-"""Tool schemas, strict argument validation, safe dispatch. All tools are read-only."""
-import re
-from datetime import date
-
-from .data import load_courses
-
-CODE_RE = re.compile(r"^[A-Z]{2,4}[0-9]{3}$")
+"""Tools exposed to the LLM: JSON schema, strict validator (runs in code BEFORE execution),
+execute function. Failures are returned as {"error"} so the model reports them, not invents data."""
+from . import data
+from .validate import validate_course_id, validate_iso_date
 
 
-class ToolError(Exception):
-    pass
-
-
-def _fn(name, desc, props, required):
-    return {"type": "function", "function": {
-        "name": name, "description": desc,
-        "parameters": {"type": "object", "properties": props,
-                       "required": required, "additionalProperties": False}}}
-
-
-_CODE = {"type": "string", "description": "Course code, e.g. AI101"}
-TOOL_SCHEMAS = [
-    _fn("get_course_info", "Get course name, instructor, credits and exam date.",
-        {"course_code": _CODE}, ["course_code"]),
-    _fn("get_course_deadlines", "Get the list of assignment deadlines of a course.",
-        {"course_code": _CODE}, ["course_code"]),
-    _fn("days_until", "Number of days from today until an ISO date (negative = past).",
-        {"date": {"type": "string", "description": "YYYY-MM-DD"}}, ["date"]),
-]
-
-
-def _only(args, allowed):
+def _check_object(args, allowed):
     if not isinstance(args, dict):
-        raise ToolError("arguments must be a JSON object")
-    extra = set(args) - allowed
-    missing = allowed - set(args)
-    if extra:
-        raise ToolError(f"unexpected arguments: {sorted(extra)}")
-    if missing:
-        raise ToolError(f"missing arguments: {sorted(missing)}")
+        return {"ok": False, "reason": "arguments must be a JSON object"}
+    for k in args:
+        if k not in allowed:
+            return {"ok": False, "reason": f"unexpected argument: {k}"}
+    return {"ok": True}
 
 
-def _course(args, courses):
-    _only(args, {"course_code"})
-    code = args["course_code"]
-    if not isinstance(code, str) or not CODE_RE.match(code):
-        raise ToolError("course_code must look like AI101")
-    if code not in courses:
-        raise ToolError(f"course {code} not found")
-    return courses[code]
+_COURSE_ID_SCHEMA = {
+    "type": "object",
+    "properties": {"course_id": {"type": "string",
+                                 "description": "Course code such as AI101, ML201 or DB210"}},
+    "required": ["course_id"],
+    "additionalProperties": False,
+}
 
 
-def get_course_info(args, ctx):
-    c = _course(args, ctx["courses"])
-    return {k: c[k] for k in ("code", "name", "instructor", "credits", "exam_date")}
+def _validate_course_args(args):
+    o = _check_object(args, ["course_id"])
+    if not o["ok"]:
+        return o
+    c = validate_course_id(args.get("course_id"))
+    return {"ok": True, "value": {"course_id": c["value"]}} if c["ok"] else c
 
 
-def get_course_deadlines(args, ctx):
-    c = _course(args, ctx["courses"])
-    return {"code": c["code"], "deadlines": c["deadlines"]}
+def _validate_date_args(args):
+    o = _check_object(args, ["date"])
+    if not o["ok"]:
+        return o
+    d = validate_iso_date(args.get("date"))
+    return {"ok": True, "value": {"date": d["value"]}} if d["ok"] else d
 
 
-def days_until(args, ctx):
-    _only(args, {"date"})
+TOOLS = {
+    "get_course_info": {
+        "description": "Look up a course in the university dataset: title, number of credits and exam date. Use for any question about a specific course.",
+        "parameters": _COURSE_ID_SCHEMA,
+        "validate": _validate_course_args,
+        "execute": lambda a, ctx: data.get_course_info(a["course_id"], ctx["courses"]),
+    },
+    "get_course_deadlines": {
+        "description": "List assignment/quiz deadlines of a course, sorted by date. Use for questions about what is due and when.",
+        "parameters": _COURSE_ID_SCHEMA,
+        "validate": _validate_course_args,
+        "execute": lambda a, ctx: data.get_course_deadlines(a["course_id"], ctx["courses"]),
+    },
+    "days_until": {
+        "description": "Number of whole days from today to a date (negative if the date is in the past). Always use this for date arithmetic instead of computing it yourself.",
+        "parameters": {
+            "type": "object",
+            "properties": {"date": {"type": "string", "description": "Date in YYYY-MM-DD format"}},
+            "required": ["date"],
+            "additionalProperties": False,
+        },
+        "validate": _validate_date_args,
+        "execute": lambda a, ctx: {"date": a["date"], "days": data.days_until(a["date"], ctx["today"])},
+    },
+}
+
+
+def tool_schemas():
+    """Tool definitions in the OpenAI-compatible `tools` format."""
+    return [{"type": "function",
+             "function": {"name": n, "description": t["description"], "parameters": t["parameters"]}}
+            for n, t in TOOLS.items()]
+
+
+def run_tool(name, raw_args, ctx):
+    """Safely run one tool call requested by the model. Never raises.
+    Order: known tool? -> JSON parses? -> arguments valid? -> execute (try/except)."""
+    import json
+    if not isinstance(name, str) or name not in TOOLS:
+        return {"ok": False, "kind": "unknown_tool", "error": f"Unknown tool: {str(name)[:50]}"}
+    args = raw_args
+    if isinstance(raw_args, str):
+        try:
+            args = {} if raw_args.strip() == "" else json.loads(raw_args)
+        except ValueError:
+            return {"ok": False, "kind": "invalid_arguments", "error": "Arguments are not valid JSON"}
+    tool = TOOLS[name]
+    v = tool["validate"](args)
+    if not v["ok"]:
+        return {"ok": False, "kind": "invalid_arguments", "error": f"Invalid arguments: {v['reason']}"}
     try:
-        target = date.fromisoformat(args["date"])
-    except (TypeError, ValueError):
-        raise ToolError("date must be a valid ISO date YYYY-MM-DD")
-    return {"date": args["date"], "today": ctx["today"].isoformat(),
-            "days": (target - ctx["today"]).days}
-
-
-REGISTRY = {"get_course_info": get_course_info,
-            "get_course_deadlines": get_course_deadlines,
-            "days_until": days_until}
-
-
-def execute_tool(name, args, ctx):
-    """Permission check is in code: names outside REGISTRY can never run."""
-    fn = REGISTRY.get(name)
-    if fn is None:
-        raise ToolError(f"tool '{name}' is not allowed")
-    return fn(args, ctx)
+        result = tool["execute"](v["value"], ctx)
+    except Exception as e:
+        return {"ok": False, "kind": "tool_failed", "error": f"Tool failed: {str(e)[:100]}"}
+    if isinstance(result, dict) and result.get("error"):
+        return {"ok": False, "kind": "not_found", "error": result["error"]}
+    return {"ok": True, "result": result, "args": v["value"]}
