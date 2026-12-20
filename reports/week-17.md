@@ -2,17 +2,17 @@
 
 ## Completed Work
 
-Prepared the final submission. The agent now runs as a Python application (`main.py` and the `uniplan` package); the earlier Node.js version was ported to Python with the same design: an LLM that selects tools, argument validation in code, real tool execution, tool results returned to the model, a grounding check on the final answer, and an execution log. I updated `reports/final-report.md` and `reports/evaluation-report.md` so that the setup commands, file names, and test commands describe the Python version. I ran the full Python test suite (59 tests, all passed on 19 December) and corrected the test count in the reports. I also prepared the presentation for the defense, including the code of the tool registry, the safe tool dispatcher, and the agent loop, with a step-by-step demonstration of a multi-step request and of failure cases.
+Prepared the final submission. The agent now runs as a Python application (`main.py` and the `uniplan` package); the earlier Node.js version was ported to Python with the same design: an LLM that selects tools, argument validation in code, real tool execution, tool results returned to the model, a grounding check on the final answer, and an execution log. I updated `reports/final-report.md` and `reports/evaluation-report.md` so that the setup commands, file names, and test commands describe the Python version. I ran the full Python test suite (59 tests, all passed on 19 December) and corrected the test count in the reports. I updated the status section of `README.student.md` to cover weeks 11–17. On 20 December I ran the Python agent with a real model: the DB210 question was answered from `get_course_info` and `days_until` (exam on 2026-12-15, 5 days ago), CS999 was reported as not found without inventing data, and the ML201 question listed the two deadlines (2026-11-20 and 2026-11-30) as past. I also prepared the presentation for the defense, including the code of the tool registry, the safe tool dispatcher, and the agent loop, with a step-by-step demonstration of a multi-step request and of failure cases.
 
 ## Important Commits
 
-- Commit hash: 283f104
-- Description: Update test count for the Python version (59 tests) in the final and evaluation reports
-- Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/283f104
+- Commit hash: 32fed2b
+- Description: Record the final commit hash in the final report
+- Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/32fed2b
 
-- Commit hash: 04c722b
-- Description: Update reports for the Python version (setup, architecture, file names, test commands)
-- Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/04c722b
+- Commit hash: 1a6626f
+- Description: Update all reports (proposal, weeks 10–17, final and evaluation reports) for the Python version
+- Link: https://github.com/mariyamgazizkyzy-del/css4007-ai-agents-final/commit/1a6626f
 
 ## Current Functionality
 

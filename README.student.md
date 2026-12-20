@@ -25,8 +25,14 @@ python -m unittest discover -s tests -v
 ## Status
 - Week 11: LLM client, first request.
 - Week 12: dataset, prompts, structured output, validation, core pipeline.
-- Week 13: three tools registered with the LLM, LLM-selected tool calls, argument validation, tool error handling, tool execution log in `logs/run.jsonl`, 59 tests (mocked LLM).
-- Week 14 (planned): complete tool-calling workflow and tool error handling polish.
+- Week 13: three tools registered with the LLM, LLM-selected tool calls, argument validation, tool error handling, tool execution log in `logs/run.jsonl`.
+- Week 14: complete tool-calling workflow and tool error handling polish.
+- Week 15: reliability and guardrails (injection, limits, repeated failures, unauthorized tools).
+- Week 16: evaluation with the real model and a grounding check of the final answer (dates, credits, day counts).
+- Week 17: final submission. The project runs as a Python application; 59 automated tests (mocked LLM) pass with `python -m unittest discover -s tests -v`. The agent was also run with a real model on 20 December 2026 (see `reports/week-17.md` and `reports/evaluation-report.md`).
+
+## Reports
+Weekly reports are in `reports/week-10.md` to `reports/week-17.md`; the final report is `reports/final-report.md` and the evaluation is `reports/evaluation-report.md`.
 
 ## Guardrails
 
