@@ -29,7 +29,7 @@ User request -> input validation -> LLM (tool schemas registered)
 - `uniplan/tools.py`: three read-only tools with strict schemas; unknown tools, extra or invalid arguments are rejected in code.
 - `uniplan/agent.py`: the agent loop with limits (5 steps, 4 tool calls per step), the rule that a course question must use a tool, and the check of the final answer against tool results.
 - `uniplan/data.py`, `data/courses.json`: sample dataset. `uniplan/logger.py`: execution log in `logs/run.jsonl` with redaction of keys.
-- The project was first written in Node.js and then ported to Python with the same design (commit "Port agent from Node.js to Python"); the weekly reports describe the Node.js stages.
+- The project was first written in Node.js and then ported to Python with the same design (commit "Port agent from Node.js to Python"); the weekly reports use the current Python file names.
 - Decisions: facts come from code, not from the model; permissions and validation are enforced in code, not in the prompt; the tools are read-only; the number of steps is bounded.
 
 ## Evaluation Results and Limitations

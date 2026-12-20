@@ -55,7 +55,7 @@ Automated tests (mock LLM, `python -m unittest discover -s tests -v`):
 3. **Inconsistent log arguments (6 December).** A failed lookup logged the arguments as a string, a successful one as an object. Fix: `_parse_args` in `uniplan/agent.py` and a test.
 4. **Unchecked final answer (found during evaluation, week 16).** The agent forced tool use but did not check that the dates, credits, and day counts in the final text matched the tool results. Fix: `ungrounded_values` in `uniplan/agent.py`: one rewrite request, then the status `ungrounded`; today's date and values from the question are allowed. Six tests were added.
 5. **Model variability.** Free models differ between runs and not all support tool calling; a wrong choice shows up as `llm_error` or `ungrounded`, not as a wrong answer.
-6. **Console encoding (17 December).** The first verification file contained garbled dashes and quotes, because the Windows console decoded the UTF-8 output of Node.js with a Russian code page. Fix: the file was repaired by reversing the double decoding, and the console is set to UTF-8 before runs.
+6. **Console encoding (17 December).** The first verification file contained garbled dashes and quotes, because the Windows console decoded the UTF-8 output of the program with a Russian code page. Fix: the file was repaired by reversing the double decoding, and the console is set to UTF-8 before runs.
 
 ## Guardrail Tests (A level)
 

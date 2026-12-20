@@ -2,7 +2,7 @@
 
 ## Completed Work
 
-Set up the development environment (Node 22, `.env` from `.env.example`). Implemented a provider-agnostic LLM client in `src/llm.mjs` (OpenAI-compatible chat completions) with timeout, retry with backoff for 429/5xx/network errors, and typed errors. Implemented the first working request in `src/index.mjs` (CLI question → LLM → answer) with basic input validation. Added 5 unit tests with a mocked API and documented usage.
+Set up the development environment (Python 3.10+, `.env` from `.env.example`). Implemented a provider-agnostic LLM client in `uniplan/llm.py` (OpenAI-compatible chat completions) with timeout, retry with backoff for 429/5xx/network errors, and typed errors. Implemented the first working request in `main.py` (CLI question → LLM → answer) with basic input validation. Added 5 unit tests with a mocked API and documented usage.
 
 ## Important Commits
 
@@ -12,7 +12,7 @@ Set up the development environment (Node 22, `.env` from `.env.example`). Implem
 
 ## Current Functionality
 
-`node src/index.mjs "When is the AI101 exam?"` sends the question to the configured LLM and prints the answer. Empty or too long input is rejected. API failures give a readable error instead of a crash. No tools yet.
+`python main.py "When is the AI101 exam?"` sends the question to the configured LLM and prints the answer. Empty or too long input is rejected. API failures give a readable error instead of a crash. No tools yet.
 
 ## Problems Encountered
 

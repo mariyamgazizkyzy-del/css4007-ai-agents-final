@@ -47,7 +47,7 @@ Exposed to the LLM: `get_course_info`, `get_course_deadlines`, `days_until`.
 
 ## Model Selection
 
-An OpenAI-compatible chat-completions API with function calling, configured through `LLM_API_KEY`, `LLM_MODEL`, and `LLM_BASE_URL` in `.env` (model is swappable without code changes). Implemented in Node.js 22 with no external dependencies.
+An OpenAI-compatible chat-completions API with function calling, configured through `LLM_API_KEY`, `LLM_MODEL`, and `LLM_BASE_URL` in `.env` (model is swappable without code changes). Implemented in Python 3.10+ with no external dependencies.
 
 ## Architecture
 

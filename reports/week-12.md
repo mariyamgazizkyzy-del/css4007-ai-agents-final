@@ -2,7 +2,7 @@
 
 ## Completed Work
 
-The core pipeline of the course assistant was built early (end of week 11) and extended in week 12. Pipeline: input validation, LLM call with a strict JSON-schema prompt, validation of the model output (one repair retry), data lookup, and an answer built from the dataset instead of model text. In week 12 I added execution logging (`src/logger.mjs`, `logs/run.jsonl`) with redaction of API keys and tokens, fixed the CLI entry point for Windows, wrote additional tests, and added a guard that rejects a `general` intent when the question contains a course code, so the model cannot answer course questions without the dataset.
+The core pipeline of the course assistant was built early (end of week 11) and extended in week 12. Pipeline: input validation, LLM call with a strict JSON-schema prompt, validation of the model output (one repair retry), data lookup, and an answer built from the dataset instead of model text. In week 12 I added execution logging (`uniplan/logger.py`, `logs/run.jsonl`) with redaction of API keys and tokens, fixed the CLI entry point for Windows, wrote additional tests, and added a guard that rejects a `general` intent when the question contains a course code, so the model cannot answer course questions without the dataset.
 
 ## Important Commits
 
@@ -20,7 +20,7 @@ The core pipeline of the course assistant was built early (end of week 11) and e
 
 ## Current Functionality
 
-`node src/index.mjs "When is the AI101 exam?"` returns credits and exam date from the dataset. `"What is due in ML201?"` lists sorted deadlines, `"How many days until DB210 exam?"` computes days left in code, and `"Exam for CS999?"` answers that there is no data. Each request is written to `logs/run.jsonl` with the goal, status, and a trace of validation and lookup steps; secrets are redacted. Empty or too long input is rejected before the LLM call. Tool selection by the LLM is not implemented yet (week 13).
+`python main.py "When is the AI101 exam?"` returns credits and exam date from the dataset. `"What is due in ML201?"` lists sorted deadlines, `"How many days until DB210 exam?"` computes days left in code, and `"Exam for CS999?"` answers that there is no data. Each request is written to `logs/run.jsonl` with the goal, status, and a trace of validation and lookup steps; secrets are redacted. Empty or too long input is rejected before the LLM call. Tool selection by the LLM is not implemented yet (week 13).
 
 ## Problems Encountered
 

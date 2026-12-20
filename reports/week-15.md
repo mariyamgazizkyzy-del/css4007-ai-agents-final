@@ -2,7 +2,7 @@
 
 ## Completed Work
 
-Focused on reliability and guardrails of the tool-calling agent. Added `tests/week15-reliability.test.mjs` with 11 tests covering: prompt injection inside tool results (the text stays data, never reaches the system prompt or the tool list), a model that obeys an injection and asks for a dangerous tool (the tool is not executed), path-like arguments, repeated invalid tool arguments, repeated lookups of an unknown course, endless tool loops, more than four tool calls in one reply, LLM rate limit, LLM failure in the middle of a run, an empty final answer, and log consistency. Fixed the execution log so that tool arguments are always recorded as objects. The guardrail tests and the log fix were written and committed on 6 December (f84a92a); on 13 December I documented the guardrails in the README.
+Focused on reliability and guardrails of the tool-calling agent. Added `tests/test_week15_reliability.py` with 11 tests covering: prompt injection inside tool results (the text stays data, never reaches the system prompt or the tool list), a model that obeys an injection and asks for a dangerous tool (the tool is not executed), path-like arguments, repeated invalid tool arguments, repeated lookups of an unknown course, endless tool loops, more than four tool calls in one reply, LLM rate limit, LLM failure in the middle of a run, an empty final answer, and log consistency. Fixed the execution log so that tool arguments are always recorded as objects. The guardrail tests and the log fix were written and committed on 6 December (f84a92a); on 13 December I documented the guardrails in the README.
 
 ## Important Commits
 
@@ -24,7 +24,7 @@ In the real runs of week 14 the log showed tool arguments as a JSON string for a
 
 ## Solutions
 
-Added a small `parseArgs` helper in `src/agent.mjs`: valid JSON arguments are logged as objects, invalid ones as a shortened raw string. Added a test that checks the logged arguments of a failed lookup.
+Added a small `_parse_args` helper in `uniplan/agent.py`: valid JSON arguments are logged as objects, invalid ones as a shortened raw string. Added a test that checks the logged arguments of a failed lookup.
 
 ## What I Learned
 
