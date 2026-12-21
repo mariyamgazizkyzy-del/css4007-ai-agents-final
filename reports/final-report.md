@@ -34,7 +34,7 @@ User request -> input validation -> LLM (tool schemas registered)
 
 ## Evaluation Results and Limitations
 
-59 automated tests pass (Python, `python -m unittest discover -s tests -v`); thirteen manual runs with the real model passed (6 and 17 December 2026). Details, failure analysis, and limitations are in `reports/evaluation-report.md`. Main limitations: a small sample dataset, results depend on the model (free models vary and not all support tools), and the grounding check covers dates, credits, and day counts only.
+65 automated tests pass (Python, `python -m unittest discover -s tests -v`); thirteen manual runs with the real model passed (6 and 17 December 2026). Details, failure analysis, and limitations are in `reports/evaluation-report.md`. Main limitations: a small sample dataset, results depend on the model (free models vary and not all support tools), and the grounding check covers dates, credits, and day counts only.
 
 ## Tool Selection Evidence (C/A)
 

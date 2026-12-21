@@ -7,7 +7,7 @@
 - LLM access: OpenRouter, OpenAI-compatible chat completions with tool calling. The model is set in `.env` (`LLM_MODEL`); free OpenRouter models were used, including the router `openrouter/free`, so the model can differ between runs.
 - Data: sample course dataset `data/courses.json` (AI101, ML201, DB210). It is example data, not the real university timetable.
 - Two kinds of evidence: (1) automated tests with a scripted mock LLM, which make every case repeatable; (2) manual runs against the real model, recorded in `logs/run.jsonl` and `logs/verification.md` on 6 and 17 December 2026.
-- Result of the full suite (Python version, run on 19 December 2026): 59 tests, 59 passed, 0 failed. The earlier Node.js version had 68 tests; the Python port keeps the tests for the same requirements (LLM client, week 12 pipeline, tools, reliability, grounding).
+- Result of the full suite (Python version, run on 21 December 2026): 65 tests, 65 passed, 0 failed. The earlier Node.js version had 68 tests; the Python port keeps the tests for the same requirements (LLM client, week 12 pipeline, tools, reliability, grounding).
 
 ## Test Cases and Results
 
